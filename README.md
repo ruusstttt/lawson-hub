@@ -7,7 +7,7 @@ Creative tools for The Lawson Show, together in one browser workspace.
 **Repository:** https://github.com/ruusstttt/lawson-hub
 
 - **NFL Exporter:** schedule import, editable spreads and picks, six overlay styles, full-resolution 1920 × 200 PNGs and round ZIPs. Ten advertising campaigns include both blue Polymarket/LAWSON designs with their original QR codes and terms.
-- **Thumbnails:** Simple generator opens first. Set the week, select two NFL teams, and pick one of 55 John photos from the gallery. The Chargers yellow Best Bets template exports at 1280 × 720. Editor mode includes the full existing builder, 35 logo options, uploads, and 1280 × 720 or 2560 × 1440 PNG export.
+- **Thumbnails:** Simple generator opens first. Set the week, select two NFL teams, and choose a gallery photo or upload a PNG, JPG, or WebP from your device. Enter last week’s record to add a badge in the top right. The Chargers yellow Best Bets template exports at 1280 × 720. Editor mode includes the full existing builder, 35 logo options, uploads, and 1280 × 720 or 2560 × 1440 PNG export.
 
 Switching tabs keeps both editors open. NFL rounds also save in the current browser and can be exported/imported as JSON. Thumbnail changes and uploaded images last for the current page session; export before reloading.
 

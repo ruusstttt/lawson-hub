@@ -1,5 +1,11 @@
 # Contexto — Lawson Hub
 
+## 08/12/2026 — foto e resultado da semana anterior
+
+- O **Simple generator** aceita PNG, JPG e WebP, além da galeria existente. A foto é carregada no navegador e aparece na prévia e no PNG. PNG com transparência permite usar um recorte.
+- **Last week’s record** é opcional e renderiza um selo no canto superior direito. Campo vazio omite o selo. O upload e o resultado são mantidos durante o carregamento atual da página.
+- Verificados no navegador local o upload de PNG, o selo 5-2, a geração do link do PNG, a remoção do selo e a volta à galeria. Os 16 testes do projeto passaram.
+
 ## 24/11/2026 — gerador simples de thumbnails
 
 - A aba **Thumbnails** abre em **Simple generator**, com semana regular de 1 a 18, escolha dos dois times e galeria visual das 55 fotos existentes. O exemplo inicial é Week 5, Bills vs Rams. O layout 1280 × 720 usa amarelo dos Chargers, retrato à esquerda, molduras VS no alto, BEST BETS à direita e a faixa Money Pick.

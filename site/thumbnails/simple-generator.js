@@ -4,6 +4,10 @@
   const simpleTab = $('simple-mode');
   const editorTab = $('editor-mode');
   const week = $('simple-week');
+  const record = $('simple-record');
+  const photoUpload = $('simple-upload');
+  const uploadStatus = $('simple-upload-status');
+  const gallery = $('simple-photos');
   const left = $('simple-left');
   const right = $('simple-right');
   const canvas = $('simple-canvas');
@@ -13,6 +17,7 @@
   const photoInputs = new Map();
   let assetsReady = false;
   let photoSelection = {status:'loading'};
+  let uploadingPhoto = null;
   let rendered = null;
   let exporting = false;
 
@@ -67,13 +72,16 @@
 
     if(!week.validity.valid) return showStatus('Enter a week number from 1 to 18.', true);
     if(left.value === right.value) return showStatus('Choose two different teams.', true);
+    if(uploadingPhoto) return showStatus('Loading your photo…');
     if(photoSelection.status === 'error') return showStatus('The photo couldn’t load. Choose another photo or reload the page.', true);
     if(!assetsReady || photoSelection.status === 'loading') return showStatus('Loading your preview…');
 
     if(!leftLogo || !rightLogo) return showStatus('A team logo couldn’t load. Reload the page or choose another team.', true);
 
-    render(context, 1, {week:week.valueAsNumber, photo:photoSelection.image, leftLogo, rightLogo});
-    canvas.setAttribute('aria-label', `NFL Week ${week.valueAsNumber}, ${left.value} vs ${right.value}, Best Bets`);
+    const lastWeek = record.value.trim();
+    render(context, 1, {week:week.valueAsNumber, record:lastWeek, photo:photoSelection.image, leftLogo, rightLogo});
+    const description = `NFL Week ${week.valueAsNumber}, ${left.value} vs ${right.value}, Best Bets`;
+    canvas.setAttribute('aria-label', lastWeek ? `${description}, last week’s record ${lastWeek}` : description);
     rendered = {
       filename: `nfl-week-${week.valueAsNumber}-${left.value.toLowerCase().replaceAll(' ', '-')}-vs-${right.value.toLowerCase().replaceAll(' ', '-')}.png`
     };
@@ -81,7 +89,15 @@
     showStatus('');
   }
 
+  function showUploadStatus(message, error = false){
+    uploadStatus.textContent = message;
+    uploadStatus.classList.toggle('error', error);
+  }
+
   async function choosePhoto(item){
+    uploadingPhoto = null;
+    photoUpload.value = '';
+    showUploadStatus('');
     const selection = {status:'loading'};
     photoSelection = selection;
     photoInputs.get(item.id).checked = true;
@@ -94,6 +110,34 @@
     }
     if(photoSelection === selection) updatePreview();
   }
+
+  photoUpload.addEventListener('change', async () => {
+    const file = photoUpload.files[0];
+    if(!file) return;
+    const url = URL.createObjectURL(file);
+    uploadingPhoto = url;
+    showUploadStatus('Opening photo…');
+    updatePreview();
+    try {
+      const image = await decodeImage(url);
+      if(uploadingPhoto !== url) return;
+      photoSelection = {status:'ready', image};
+      const selected = gallery.querySelector('input:checked');
+      if(selected) selected.checked = false;
+      showUploadStatus('Using uploaded photo.');
+    } catch {
+      if(uploadingPhoto === url){
+        photoUpload.value = '';
+        showUploadStatus('Couldn’t open that image. Try a PNG, JPG or WebP.', true);
+      }
+    } finally {
+      URL.revokeObjectURL(url);
+      if(uploadingPhoto === url){
+        uploadingPhoto = null;
+        updatePreview();
+      }
+    }
+  });
 
   for(const [index, item] of catalog.entries()){
     const tile = document.createElement('label');
@@ -111,10 +155,11 @@
     image.loading = index < 12 ? 'eager' : 'lazy';
     tile.append(input, image);
     photoInputs.set(item.id, input);
-    $('simple-photos').append(tile);
+    gallery.append(tile);
   }
 
   week.addEventListener('input', updatePreview);
+  record.addEventListener('input', updatePreview);
   left.addEventListener('change', updatePreview);
   right.addEventListener('change', updatePreview);
   downloadButton.addEventListener('click', async () => {

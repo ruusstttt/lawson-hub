@@ -1,5 +1,7 @@
 # Pendências — Lawson Hub
 
+- [x] Adicionar upload de foto e resultado opcional da semana anterior ao **Simple generator** (08/12/2026).
+
 - [x] Criar **Simple generator** como padrão e manter o editor completo em **Editor mode** (24/11/2026).
 
 - [x] Mostrar prévias e selecionar automaticamente o Logo A na biblioteca de thumbnails (24/11/2026).

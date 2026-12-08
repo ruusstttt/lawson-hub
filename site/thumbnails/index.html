@@ -74,8 +74,16 @@ button:disabled{opacity:.45;cursor:wait}
 <div id="simple-generator" class="simple-generator" role="tabpanel" aria-labelledby="simple-mode">
   <section class="simple-matchup" aria-labelledby="matchup-heading">
     <h1 id="matchup-heading">Create a thumbnail</h1>
-    <label for="simple-week">Week number</label>
-    <input id="simple-week" type="number" inputmode="numeric" min="1" max="18" step="1" value="5" required>
+    <div class="simple-week-record">
+      <div>
+        <label for="simple-week">Week number</label>
+        <input id="simple-week" type="number" inputmode="numeric" min="1" max="18" step="1" value="5" required>
+      </div>
+      <div>
+        <label for="simple-record">Last week’s record <span class="simple-optional">(optional)</span></label>
+        <input id="simple-record" type="text" placeholder="e.g. 5-2" maxlength="14" autocomplete="off">
+      </div>
+    </div>
     <div class="simple-teams">
       <div>
         <label for="simple-left">First team <img id="simple-left-mark" alt="" hidden></label>
@@ -90,6 +98,12 @@ button:disabled{opacity:.45;cursor:wait}
   </section>
   <section class="simple-gallery" aria-labelledby="photos-heading">
     <h2 id="photos-heading">Choose a photo</h2>
+    <div class="simple-upload">
+      <label for="simple-upload">Upload your own photo</label>
+      <input id="simple-upload" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="simple-upload-hint">
+      <p id="simple-upload-hint">PNG, JPG or WebP. Use a transparent PNG for a cutout.</p>
+      <p id="simple-upload-status" role="status"></p>
+    </div>
     <div class="simple-photos" id="simple-photos" role="radiogroup" aria-labelledby="photos-heading"></div>
   </section>
   <section class="simple-preview" aria-labelledby="simple-preview-heading">
@@ -447,6 +461,7 @@ function render(c,scale,simple){
   const S = simple ? {
     kicker:`NFL WEEK ${simple.week}`, kickSize:48, kickTrk:0.01,
     headSize:146, headX:0, headY:-5, h1:'BEST', h2:'BETS',
+    rec:simple.record, recOn:!!simple.record, recPos:'tr',
     tagPos:'bottom', tagScale:1, pre:'HOME OF THE', hi:'MONEY', post:'PICK', tagOn:true,
     cMode:'vs'
   } : {
@@ -641,13 +656,15 @@ function render(c,scale,simple){
   /* 4 --- record --------------------------------------------------- */
   if(S.recOn && S.rec){
     c.save();
-    const lblLines = S.recLbl.split(/\s+/).length>1 && S.recLbl.length>9
+    const lblLines = simple ? ['LAST','WEEK'] : S.recLbl.split(/\s+/).length>1 && S.recLbl.length>9
         ? [S.recLbl.split(/\s+/)[0], S.recLbl.split(/\s+/).slice(1).join(' ')]
         : [S.recLbl];
     c.font='700 21px "Barlow Condensed"'; c.letterSpacing='3.4px';
     const lblW = Math.max(...lblLines.map(l=>c.measureText(l).width));
     c.font='400 46px "Archivo Black"';
-    const numW = c.measureText(S.rec).width;
+    const measured = c.measureText(S.rec).width;
+    const maxRecordWidth = 178;
+    const numW = simple ? Math.min(measured, maxRecordWidth) : measured;
     const padX=20, gap=16, bw=padX*2+lblW+gap+numW, bh=76;
     const topOffset = (S.tagPos === 'top' && S.tagOn) ? footH + 16 : 26;
     const botOffset = (S.tagPos === 'bottom' && S.tagOn) ? H - footH - bh - 22 : H - PAD - bh;
@@ -669,7 +686,10 @@ function render(c,scale,simple){
 
     c.font='400 46px "Archivo Black"';
     c.shadowColor=hexa(A,.5); c.shadowBlur=22;
-    c.fillStyle=A; c.fillText(S.rec,bx+padX+lblW+gap,by+52);
+    const numberX = bx + padX + lblW + gap;
+    c.fillStyle=A;
+    if(simple) c.fillText(S.rec, numberX, by+52, maxRecordWidth);
+    else c.fillText(S.rec, numberX, by+52);
     c.restore();
   }
 
